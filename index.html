@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>計畫經費執行儀表板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">School Budget Console</p>
+        <h1>計畫經費執行儀表板</h1>
+        <p class="hero-copy">
+          先建立經費概算表，再用自然語句登錄執行情況，平台會自動整理成支出紀錄並即時更新總覽。
+        </p>
+      </div>
+      <div class="hero-panel">
+        <p>範例輸入</p>
+        <strong>2026年6月2日中午召開課程發展委員會，29份餐盒，每個餐盒120元</strong>
+        <span>系統會判讀日期、數量、單價、總額，並建議歸入膳費。</span>
+      </div>
+    </header>
+
+    <section class="scope-bar">
+      <div class="scope-grid">
+        <label>
+          目前計畫
+          <select id="project-select"></select>
+        </label>
+        <label>
+          目前子計畫
+          <select id="subproject-select"></select>
+        </label>
+      </div>
+      <div class="scope-actions">
+        <form id="project-form" class="inline-form">
+          <input id="project-name" name="projectName" placeholder="新增計畫名稱" required>
+          <button type="submit">新增計畫</button>
+        </form>
+        <form id="subproject-form" class="inline-form">
+          <input id="subproject-name" name="subprojectName" placeholder="新增子計畫名稱" required>
+          <button type="submit">新增子計畫</button>
+        </form>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="主要分頁">
+      <button class="tab-button active" data-tab="dashboard">儀表板</button>
+      <button class="tab-button" data-tab="budgets">科目管理</button>
+      <button class="tab-button" data-tab="expenses">支出登錄與明細</button>
+    </nav>
+
+    <main class="tab-shell">
+      <section class="tab-panel active" data-panel="dashboard">
+        <div class="grid dashboard-grid">
+          <section class="card summary-card">
+            <div class="section-title">
+              <h2>總覽儀表板</h2>
+              <p>用統計圖表快速掌握整體執行概況。</p>
+            </div>
+            <div id="summary-cards" class="summary-grid"></div>
+          </section>
+
+          <section class="card">
+            <div class="section-title">
+              <h2>整體執行率</h2>
+              <p>目前總經費的使用進度。</p>
+            </div>
+            <div class="chart-center">
+              <div class="ring-chart">
+                <svg viewBox="0 0 120 120" class="ring-svg" aria-hidden="true">
+                  <circle class="ring-bg" cx="60" cy="60" r="48"></circle>
+                  <circle id="execution-ring" class="ring-progress" cx="60" cy="60" r="48"></circle>
+                </svg>
+                <div class="ring-text">
+                  <strong id="execution-rate">0%</strong>
+                  <span>執行率</span>
+                </div>
+              </div>
+            </div>
+            <div class="meter-block compact">
+              <div class="meter">
+                <div id="execution-bar" class="meter-fill"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="section-title">
+              <h2>預算狀態分布</h2>
+              <p>快速看出哪些科目需要優先追蹤。</p>
+            </div>
+            <div id="status-chart" class="status-chart"></div>
+          </section>
+
+          <section class="card wide-card">
+            <div class="section-title">
+              <h2>科目執行率排行</h2>
+              <p>科目再多也能優先看到最有變化的項目。</p>
+            </div>
+            <div id="category-chart" class="category-chart"></div>
+          </section>
+
+          <section class="card wide-card">
+            <div class="section-title">
+              <h2>科目執行概況</h2>
+              <p>摘要表保留在儀表板下方，方便快速核對。</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>科目</th>
+                    <th>預算</th>
+                    <th>已執行</th>
+                    <th>剩餘</th>
+                    <th>進度</th>
+                  </tr>
+                </thead>
+                <tbody id="summary-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="budgets">
+        <div class="grid">
+          <section class="card">
+        <div class="section-title">
+          <h2>經費概算表</h2>
+          <p>先建立每個科目的預算、用途與關鍵字。</p>
+        </div>
+        <form id="budget-form" class="stack-form">
+          <div class="field-grid">
+            <label>
+              編號
+              <input id="budget-code" name="code" placeholder="例如：A-01">
+            </label>
+            <label>
+              科目名稱
+              <input id="budget-name" name="name" placeholder="例如：膳費" required>
+            </label>
+            <label>
+              預算額度
+              <input id="budget-amount" name="amount" type="number" min="0" step="1" placeholder="例如：15000" required>
+            </label>
+          </div>
+          <label>
+            用途說明
+            <input id="budget-purpose" name="purpose" placeholder="例如：會議餐盒、研習午餐">
+          </label>
+          <label>
+            判讀關鍵字
+            <input id="budget-keywords" name="keywords" placeholder="例如：餐盒,便當,午餐,膳食">
+          </label>
+          <button type="submit">新增科目</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>編號</th>
+                <th>科目</th>
+                <th>預算</th>
+                <th>用途</th>
+                <th>關鍵字</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="budget-table-body"></tbody>
+          </table>
+        </div>
+          </section>
+
+          <section class="card">
+        <div class="section-title">
+          <h2>批次匯入科目</h2>
+          <p>可直接貼上 Excel 複製內容、CSV 或 Tab 分隔表格。</p>
+        </div>
+        <form id="budget-import-form" class="stack-form">
+          <label>
+            匯入資料
+            <textarea id="budget-import-text" name="importText" rows="8" placeholder="編號\t科目名稱\t經費額度\t用途說明&#10;A-01\t膳費\t15000\t會議餐盒與工作坊餐食" required></textarea>
+          </label>
+          <p class="helper-text">支援欄位順序：編號、科目名稱、經費額度、用途說明。若第一列是標題，系統會自動略過。</p>
+          <button type="submit">批次匯入科目</button>
+        </form>
+          </section>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="expenses">
+        <div class="grid">
+          <section class="card">
+        <div class="section-title">
+          <h2>支出登錄</h2>
+          <p>輸入自然語句後，系統會先解析，再讓你確認。</p>
+        </div>
+        <form id="expense-form" class="stack-form">
+          <label>
+            執行概況文字
+            <textarea id="expense-note" name="note" rows="5" placeholder="例如：2026年6月2日中午召開課程發展委員會，29份餐盒，每個餐盒120元" required></textarea>
+          </label>
+          <button type="submit">先解析支出</button>
+        </form>
+
+        <div id="parse-result" class="parse-card empty">
+          尚未解析支出內容。
+        </div>
+          </section>
+
+          <section class="card wide-card">
+        <div class="section-title">
+          <h2>支出明細</h2>
+          <p>保留原始敘述、解析結果與歸類科目，方便查核。</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>科目</th>
+                <th>金額</th>
+                <th>摘要</th>
+                <th>原始敘述</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="expense-table-body"></tbody>
+          </table>
+        </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
