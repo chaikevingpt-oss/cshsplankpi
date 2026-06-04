@@ -17,6 +17,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const success = getParam(params.success);
   const error = getParam(params.error);
   const configured = hasSupabaseEnv();
+  const helperMessage = configured
+    ? "請使用學校或專案已開通的帳號登入。"
+    : "系統尚在設定中，請先由管理者完成環境設定。";
 
   return (
     <main
@@ -49,22 +52,20 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <p className="brand-overline">School Budget Platform</p>
           <h1 className="page-title">登入計畫經費執行平台</h1>
           <p className="page-copy">
-            正式版將使用 Supabase Auth 管理帳號登入，並結合計畫 / 子計畫層級權限，確保每位人員只看到自己該看的資料。
+            集中管理計畫、子計畫、概算表與支出紀錄，讓執行進度、經費使用與權限分工一目了然。
           </p>
           <div className="activity-list" style={{ marginTop: "22px" }}>
             <div className="activity-item">
-              <strong>目前狀態</strong>
-              <div className="muted">
-                {configured ? "已偵測到 Supabase 環境變數，可直接測試登入。" : "尚未設定 Supabase 環境變數，登入按鈕會提示先完成設定。"}
-              </div>
+              <strong>即時儀表板</strong>
+              <div className="muted">快速掌握總預算、已執行金額、子計畫進度與最新支出。</div>
             </div>
             <div className="activity-item">
-              <strong>適用對象</strong>
-              <div className="muted">系統管理員、計畫管理者、子計畫負責人、執行人員、檢視者</div>
+              <strong>權限分工</strong>
+              <div className="muted">依角色控管可視範圍與操作功能，避免資料混亂與誤編。</div>
             </div>
             <div className="activity-item">
-              <strong>接下來會串接</strong>
-              <div className="muted">Supabase 資料表、角色權限、Row Level Security 與操作紀錄</div>
+              <strong>支出登錄</strong>
+              <div className="muted">支援自然語句登錄、人工修訂與分類到正確經費科目。</div>
             </div>
           </div>
         </article>
@@ -72,7 +73,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <article className="stack" style={{ justifyContent: "center" }}>
           <div>
             <h2 style={{ margin: 0 }}>帳號登入</h2>
-            <p className="section-copy">先提供 Email / Password 基本登入，後續可再加學校單一登入或邀請制。</p>
+            <p className="section-copy">{helperMessage}</p>
           </div>
 
           {success ? (
@@ -107,8 +108,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           <form action={signUp} className="card">
             <div className="stack">
               <div>
-                <h3 style={{ margin: 0 }}>建立測試帳號</h3>
-                <p className="section-copy">目前先保留基本註冊流程，正式版可改成管理者邀請制。</p>
+                <h3 style={{ margin: 0 }}>申請帳號</h3>
+                <p className="section-copy">首次使用時可先建立帳號，再由系統管理員指派角色與使用範圍。</p>
               </div>
               <label>
                 Email
@@ -119,7 +120,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 <input type="password" name="password" placeholder="至少 6 碼" required minLength={6} />
               </label>
               <button type="submit" className="ghost-button">
-                註冊帳號
+                建立帳號
               </button>
             </div>
           </form>
